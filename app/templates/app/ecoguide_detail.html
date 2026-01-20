@@ -1,0 +1,30 @@
+{% extends 'app/base.html' %}
+{% block content %}
+
+<div class="ecoguide-entry">
+  <h2>{{ EcoGuidePH.name }}</h2>
+
+  <p>Category: {{ EcoGuidePH.category }}</p>
+  <p>Address: {{ EcoGuidePH.address }}</p>
+  <p>City: {{ EcoGuidePH.city }}</p>
+  <p>Province: {{ EcoGuidePH.province }}</p>
+  <p>Contact: {{ EcoGuidePH.contact }}</p>
+
+  {% if EcoGuidePH.latitude and EcoGuidePH.longitude %}
+    <p>Coordinates: {{ EcoGuidePH.latitude }}, {{ EcoGuidePH.longitude }}</p>
+  {% endif %}
+
+  <h3>Materials</h3>
+  <ul>
+    {% for m in EcoGuidePH.materials.all %}
+      <li>{{ m.name }}</li>
+    {% empty %}
+      <li>No materials listed</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<a href="{% url 'ecoguide_update' EcoGuidePH.pk %}">Edit EcoGuide </a>
+<a href="{% url 'ecoguide_delete' EcoGuidePH.pk %}">Delete EcoGuide</a>
+
+{% endblock content %}

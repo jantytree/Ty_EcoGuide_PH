@@ -1,0 +1,163 @@
+{% block content %}
+{% load static %}
+
+<style>
+body {
+    font-family: Montserrat,Segoe UI,sans-serif;
+    background: #f4fbf7;
+    color: #0f2a1d;
+    margin: 0;
+    padding: 0;
+}
+
+h1 {
+    text-align: center;
+    color: #146c43;
+    margin: 30px 0 15px;
+    font-size: 1.6rem;
+}
+
+form {
+    max-width: 450px; /* narrower */
+    margin: 0 auto 40px;
+    background: #fff;
+    padding: 15px 20px; /* smaller padding */
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+}
+
+form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 3px; /* smaller space */
+    color: #146c43;
+    font-size: 0.9rem;
+}
+
+form input[type="text"],
+form input[type="number"],
+form input[type="email"],
+form textarea,
+form select {
+    width: 100%;
+    padding: 6px 8px; /* smaller height */
+    margin-bottom: 8px; /* smaller spacing */
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 0.9rem;
+    transition: border 0.3s;
+    line-height: 1.2;
+}
+
+form input:focus,
+form textarea:focus,
+form select:focus {
+    border: 2px solid #1fbf7a;
+    outline: none;
+}
+
+.error {
+    color: #d33;
+    font-size: 0.75rem;
+    margin-top: 2px;
+}
+
+.error-field input,
+.error-field textarea,
+.error-field select {
+    border: 2px solid #d33;
+}
+
+button[type="submit"] {
+    background: #146c43;
+    color: #fff;
+    padding: 8px 16px; /* smaller button */
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+button[type="submit"]:hover {
+    background: #1fbf7a;
+}
+
+@media (max-width: 600px) {
+    form {
+        padding: 12px 15px;
+        margin: 20px auto;
+    }
+}
+</style>
+
+<h1>New Eco Guide</h1>
+
+<form method="post" action="">
+    {% csrf_token %}
+
+    {% if form.errors %}
+        <div class="error">
+            {{ form.non_field_errors }}
+            {{ form.errors }}
+        </div>
+    {% endif %}
+
+    <div class="{% if form.errors.name %}error-field{% endif %}">
+        <label for="{{ form.name.id_for_label }}">Name:</label>
+        {{ form.name }}
+        {% for error in form.errors.name %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="{% if form.errors.category %}error-field{% endif %}">
+        <label for="{{ form.category.id_for_label }}">Category:</label>
+        {{ form.category }}
+        {% for error in form.errors.category %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="{% if form.errors.address %}error-field{% endif %}">
+        <label for="{{ form.address.id_for_label }}">Address:</label>
+        {{ form.address }}
+        {% for error in form.errors.address %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="{% if form.errors.city %}error-field{% endif %}">
+        <label for="{{ form.city.id_for_label }}">City:</label>
+        {{ form.city }}
+        {% for error in form.errors.city %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="{% if form.errors.province %}error-field{% endif %}">
+        <label for="{{ form.province.id_for_label }}">Province:</label>
+        {{ form.province }}
+        {% for error in form.errors.province %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="{% if form.errors.contact %}error-field{% endif %}">
+        <label for="{{ form.contact.id_for_label }}">Contact:</label>
+        {{ form.contact }}
+        {% for error in form.errors.contact %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="{% if form.errors.latitude %}error-field{% endif %}">
+        <label for="{{ form.latitude.id_for_label }}">Latitude:</label>
+        {{ form.latitude }}
+        {% for error in form.errors.latitude %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="{% if form.errors.longitude %}error-field{% endif %}">
+        <label for="{{ form.longitude.id_for_label }}">Longitude:</label>
+        {{ form.longitude }}
+        {% for error in form.errors.longitude %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="{% if form.errors.materials %}error-field{% endif %}">
+        <label for="{{ form.materials.id_for_label }}">Materials:</label>
+        {{ form.materials }}
+        {% for error in form.errors.materials %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+
+    <button type="submit">Save</button>
+</form>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% block content %}
+<style>
+:root{
+  --bg:#070b12;
+  --panel:#0b1220;
+  --text:#eaf2ff;
+  --muted:#a9b8d3;
+  --green:#8fdcc4;
+  --green-bg:rgba(143,220,196,.22);
+  --green-border:rgba(143,220,196,.45);
+}
+
+.news-layout{
+  display:grid;
+  grid-template-columns:260px 1fr;
+  gap:18px;
+}
+
+@media(max-width:900px){
+  .news-layout{grid-template-columns:1fr}
+  .news-sidebar{display:none}
+}
+
+.news-sidebar{
+  background:linear-gradient(180deg,#0b1220,#08101c);
+  border:1px solid var(--green-border);
+  border-radius:16px;
+  padding:16px;
+}
+
+.news-sidebar h3{
+  font-size:1rem;
+  margin-bottom:6px;
+  color:var(--green);
+}
+
+.news-sidebar p{
+  font-size:.85rem;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+
+.news-sidebar a{
+  display:block;
+  padding:12px;
+  margin-bottom:10px;
+  border-radius:12px;
+  text-decoration:none;
+  color:var(--text);
+  background:rgba(255,255,255,.04);
+}
+
+.news-sidebar a:hover{
+  background:var(--green-bg);
+}
+
+.news-sidebar small{
+  display:block;
+  font-size:.78rem;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.page-head{
+  margin-bottom:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.page-head p{color:var(--muted)}
+
+.back-btn{
+  padding:6px 14px;
+  border-radius:999px;
+  background:var(--green-bg);
+  border:1px solid var(--green-border);
+  text-decoration:none;
+  color:var(--text);
+  font-size:.85rem;
+}
+
+.info-box{
+  background:linear-gradient(180deg,rgba(143,220,196,.12),rgba(255,255,255,.02));
+  border:1px solid var(--green-border);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:16px;
+  color:var(--muted);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:14px;
+}
+
+.card{
+  background:rgba(255,255,255,.04);
+  border-radius:16px;
+  padding:16px;
+  border-left:4px solid var(--green-border);
+}
+
+.card:hover{border-left-color:var(--green)}
+
+.card p{color:var(--muted)}
+
+.pill-row{
+  display:flex;
+  gap:6px;
+  margin-bottom:8px;
+}
+
+.pill{
+  font-size:.7rem;
+  padding:4px 10px;
+  border-radius:999px;
+  background:var(--green-bg);
+}
+</style>
+
+<section class="news-layout">
+
+  <aside class="news-sidebar">
+    <h3>News Sections</h3>
+    <p>Browse updates. Focus on actions you do today.</p>
+
+    <a href="{% url 'news_list' %}">All news<small>Latest sustainability updates</small></a>
+    <a href="{% url 'news_list' %}?topic=policy">Policy<small>Barangay and national rules</small></a>
+    <a href="{% url 'news_list' %}?topic=community">Community<small>Cleanups and local action</small></a>
+    <a href="{% url 'news_list' %}?topic=environment">Environment<small>Waste and pollution updates</small></a>
+    <a href="{% url 'news_list' %}?topic=climate">Climate<small>Heat, floods, storms</small></a>
+  </aside>
+
+  <div class="news-main">
+
+    <section class="page-head">
+      <div>
+        <h1>Sustainability News PH</h1>
+        <p>Short summaries with clear local impact.</p>
+      </div>
+      <a href="{% url 'home' %}" class="back-btn">Home</a>
+    </section>
+
+    <div class="info-box">
+      Stay informed. Act locally. Reduce waste. Support community programs.
+    </div>
+
+    <section class="grid">
+      {% if articles %}
+        {% for a in articles %}
+          <article class="card">
+            <div class="pill-row">
+              <span class="pill">{{ a.topic|default:"News" }}</span>
+              {% if a.published_at %}
+                <span class="pill">{{ a.published_at|date:"M d, Y" }}</span>
+              {% endif %}
+            </div>
+            <h3>{{ a.title }}</h3>
+            <p>{{ a.summary|default:a.content|truncatewords:26 }}</p>
+          </article>
+        {% endfor %}
+      {% else %}
+
+        <article class="card">
+          <div class="pill-row"><span class="pill">Policy</span><span class="pill">Sample</span></div>
+          <h3>Local waste rules update</h3>
+          <p>Check barangay guidelines. Follow schedules. Segregate early.</p>
+        </article>
+
+        <article class="card">
+          <div class="pill-row"><span class="pill">Community</span><span class="pill">Sample</span></div>
+          <h3>Cleanup drive announced</h3>
+          <p>Coordinate with neighbors. Bring gloves. Stay hydrated.</p>
+        </article>
+
+        <article class="card">
+          <div class="pill-row"><span class="pill">Climate</span><span class="pill">Sample</span></div>
+          <h3>Heat index advisory</h3>
+          <p>Limit outdoor work. Drink water. Check elderly neighbors.</p>
+        </article>
+
+        <article class="card">
+          <div class="pill-row"><span class="pill">Environment</span><span class="pill">Sample</span></div>
+          <h3>Plastic reduction reminder</h3>
+          <p>Bring reusable bags. Avoid sachets. Support refill stores.</p>
+        </article>
+
+        <article class="card">
+          <div class="pill-row"><span class="pill">Community</span><span class="pill">Sample</span></div>
+          <h3>Tree planting activity</h3>
+          <p>Register early. Wear closed shoes. Follow site rules.</p>
+        </article>
+
+        <article class="card">
+          <div class="pill-row"><span class="pill">Safety</span><span class="pill">Sample</span></div>
+          <h3>Flood safety notice</h3>
+          <p>Avoid floodwaters. Secure appliances. Prepare go bags.</p>
+        </article>
+
+      {% endif %}
+    </section>
+
+  </div>
+</section>
+{% endblock %}

@@ -1,8 +1,300 @@
-{% extends 'app/base.html' %}
 {% load static %}
-{% block content %}
-<h1>Hello World</h1>
-<img class="mylogo" src="{% static 'images/bhea.jpg' %}">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoGuide PH</title>
 
-{% endblock %}
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Montserrat,Segoe UI,sans-serif;
+}
 
+body{
+  background:#f4fbf7;
+  color:#0f2a1d;
+  line-height:1.6;
+}
+
+/* HEADER */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 40px;
+  background:#fff;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  border-bottom:1px solid rgba(0,0,0,.06);
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:1.8rem;
+  font-weight:900;
+  color:#146c43;
+}
+
+.logo-badge{
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#1fbf7a,#0f7a5b);
+  display:grid;
+  place-items:center;
+  color:#fff;
+}
+
+.menu-btn{
+  font-size:1.8rem;
+  background:none;
+  border:none;
+  cursor:pointer;
+  color:#146c43;
+}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;
+  right:-310px;
+  top:0;
+  width:310px;
+  height:100vh;
+  background:#fff;
+  padding:32px 22px;
+  border-left:2px solid rgba(20,108,67,.25);
+  box-shadow:-10px 0 30px rgba(0,0,0,.15);
+  transition:right .3s ease;
+  z-index:1001;
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+}
+
+.sidebar.active{ right:0; }
+
+.close-btn{
+  align-self:flex-end;
+  background:none;
+  border:none;
+  font-size:1.5rem;
+  font-weight:900;
+  color:#146c43;
+  cursor:pointer;
+  margin-bottom:20px;
+}
+
+/* USER INFO */
+.user-info{
+  text-align:center;
+  padding:12px;
+  border-radius:14px;
+  background:rgba(31,191,122,.12);
+  border:1px solid rgba(31,191,122,.25);
+  color:#0f7a5b;
+  font-weight:900;
+  margin-bottom:20px;
+}
+
+/* MENU */
+.sidebar ul{
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.sidebar a,
+.logout-btn{
+  display:block;
+  padding:12px 14px;
+  border-radius:12px;
+  background:rgba(15,122,91,.06);
+  border:1px solid rgba(15,122,91,.12);
+  text-decoration:none;
+  font-weight:700;
+  color:#0f2a1d;
+  cursor:pointer;
+}
+
+.sidebar a:hover,
+.logout-btn:hover{
+  background:#146c43;
+  color:#fff;
+}
+
+/* OVERLAY */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.35);
+  opacity:0;
+  visibility:hidden;
+  transition:.3s;
+  z-index:1000;
+}
+
+.overlay.active{
+  opacity:1;
+  visibility:visible;
+}
+
+/* HERO */
+.hero{
+  padding:110px 20px 70px;
+  background:linear-gradient(180deg,#fff,#f4fbf7);
+  display:flex;
+  justify-content:center;
+}
+
+.hero-card{
+  background:#fff;
+  padding:50px 36px;
+  border-radius:24px;
+  box-shadow:0 18px 48px rgba(0,0,0,.1);
+  max-width:900px;
+  text-align:center;
+}
+
+.hero-card h1{
+  font-size:3rem;
+  color:#0f7a5b;
+}
+
+/* MAIN */
+.wrap{
+  max-width:1200px;
+  margin:auto;
+  padding:70px 40px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+}
+
+/* BUTTON CARDS */
+.feature-btn{
+  background:#fff;
+  padding:28px 20px;
+  border-radius:18px;
+  border:1px solid rgba(20,108,67,.2);
+  box-shadow:0 10px 26px rgba(0,0,0,.06);
+  text-align:center;
+  font-weight:900;
+  text-decoration:none;
+  color:#146c43;
+  transition:.25s ease;
+}
+
+.feature-btn:hover{
+  background:#146c43;
+  color:#fff;
+  transform:translateY(-4px);
+  box-shadow:0 18px 38px rgba(0,0,0,.12);
+}
+
+footer{
+  padding:26px;
+  background:#fff;
+  border-top:1px solid rgba(0,0,0,.06);
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <button class="close-btn" id="closeBtn">✕</button>
+
+  {% if user.is_authenticated %}
+    <div class="user-info">
+      👋 Hello, {{ user.username }}
+    </div>
+  {% endif %}
+
+  <ul>
+    <li><a href="{% url 'home' %}">Home</a></li>
+    <li><a href="{% url 'about' %}">About</a></li>
+    <li><a href="{% url 'ecoguide_list' %}">News EcoGuidePH</a></li>
+      <li><a href="{% url 'gallery' %}">Gallery</a></li>
+
+
+
+    {% if user.is_authenticated %}
+      <li>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="logout-btn">Logout</button>
+        </form>
+      </li>
+    {% else %}
+      <li><a href="{% url 'login' %}">Login</a></li>
+      <li><a href="{% url 'signup' %}">Signup</a></li>
+    {% endif %}
+  </ul>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<header>
+  <div class="logo">
+    <div class="logo-badge">E</div>
+    EcoGuide PH
+  </div>
+  <button class="menu-btn" id="menuBtn">&#9776;</button>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-card">
+      <h1>EcoGuide PH</h1>
+      <p>Eco-friendly tips, recycling locations, and sustainability updates for the Philippines.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="grid">
+      <a href="{% url 'eco_tips' %}" class="feature-btn">Eco Tips</a>
+      <a href="{% url 'recycling_finder' %}" class="feature-btn">Recycling Finder</a>
+      <a href="{% url 'materials_guide' %}" class="feature-btn">Materials Guide</a>
+      <a href="{% url 'news_list' %}" class="feature-btn">News</a>
+      <a href="{% url 'community' %}" class="feature-btn">Community</a>
+      <a href="{% url 'resources' %}" class="feature-btn">Resources</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  EcoGuide PH
+</footer>
+
+<script>
+const sidebar=document.getElementById('sidebar')
+const overlay=document.getElementById('overlay')
+const menuBtn=document.getElementById('menuBtn')
+const closeBtn=document.getElementById('closeBtn')
+
+menuBtn.onclick=()=>{
+  sidebar.classList.add('active')
+  overlay.classList.add('active')
+}
+
+overlay.onclick=closeBtn.onclick=()=>{
+  sidebar.classList.remove('active')
+  overlay.classList.remove('active')
+}
+</script>
+
+</body>
+</html>

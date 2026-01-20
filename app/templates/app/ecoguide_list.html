@@ -1,0 +1,288 @@
+{% block content %}
+<style>
+:root {
+  --bg: #070b12;
+  --panel: #0b1220;
+
+  /* TEXT */
+  --text: #f5faff;
+  --muted: #c9d6ea;
+
+  /* GREEN */
+  --green: #7fe0bf;
+  --green-dark: #3ea987;
+  --green-border: #7fe0bf;
+  --green-bg: #123b30;
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 20px;
+  padding: 20px;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+@media(max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--panel);
+  border: 1px solid var(--green-border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar h3 {
+  color: var(--green);
+  margin-bottom: 14px;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.sidebar a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--text);
+  background: #101a28;
+  font-size: 0.95rem;
+  transition: 0.3s;
+}
+
+.sidebar a:hover {
+  background: var(--green-dark);
+  color: var(--text);
+}
+
+/* HEADER / PAGE HEAD */
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.page-head h1 {
+  font-size: 1.5rem;
+  color: var(--green);
+  margin: 0;
+}
+
+.add-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #04160f;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: 0.3s;
+}
+
+.add-btn:hover {
+  background: var(--green-dark);
+  color: #fff;
+}
+
+/* SEARCH BOX */
+.search-box {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.search-box input {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--green-border);
+  background: #08101c;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.search-box input::placeholder {
+  color: var(--muted);
+}
+
+.search-box button {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: var(--green);
+  color: #04160f;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.search-box button:hover {
+  background: var(--green-dark);
+  color: #fff;
+}
+
+/* TABLE */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--panel);
+  border-radius: 16px;
+  border: 1px solid var(--green-border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+thead {
+  background: var(--green);
+}
+
+th {
+  color: #04160f;
+  font-weight: 700;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+td {
+  color: var(--text);
+  padding: 8px 12px;
+  border-bottom: 1px solid #162636;
+}
+
+tbody tr:hover {
+  background: #132f26;
+}
+
+.action a {
+  margin-right: 8px;
+  text-decoration: none;
+  color: var(--green);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.action a:hover {
+  color: #9af2d6;
+  text-decoration: underline;
+}
+
+tfoot td {
+  font-weight: 700;
+  color: #04160f;
+  background: var(--green);
+  text-align: left;
+  padding: 10px 12px;
+}
+
+/* MOBILE TABLE ADJUST */
+@media(max-width: 700px){
+  table, thead, tbody, th, td, tr { display: block; }
+  thead tr { display: none; }
+  tbody tr { margin-bottom: 12px; border-bottom: 1px solid var(--green-border); }
+  td {
+    padding: 6px 8px;
+    text-align: right;
+    position: relative;
+  }
+  td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 12px;
+    font-weight: 700;
+    color: var(--green);
+    text-align: left;
+  }
+}
+</style>
+
+<section class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <h3>EcoGuide Menu</h3>
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'ecoguide_list' %}">Eco Guide Records</a>
+    <a href="{% url 'recycling_finder' %}">Recycling Finder</a>
+    <a href="{% url 'materials_guide' %}">Materials Guide</a>
+  </aside>
+
+  <!-- MAIN -->
+  <div>
+    <div class="page-head">
+      <h1>Eco Guide Records</h1>
+      <a href="{% url 'ecoguide_create' %}" class="add-btn">+ New Eco Guide</a>
+    </div>
+
+    <form method="get" class="search-box">
+      <input type="text" name="q" placeholder="Search Eco Guide..." value="{{ search_query }}">
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Address</th>
+            <th>City</th>
+            <th>Province</th>
+            <th>Contact</th>
+            <th>Lat</th>
+            <th>Lng</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for guide in eco_guides %}
+          <tr>
+            <td data-label="Name">{{ guide.name }}</td>
+            <td data-label="Category">{{ guide.category|default:"—" }}</td>
+            <td data-label="Address">{{ guide.address|default:"—" }}</td>
+            <td data-label="City">{{ guide.city|default:"—" }}</td>
+            <td data-label="Province">{{ guide.province|default:"—" }}</td>
+            <td data-label="Contact">{{ guide.contact|default:"—" }}</td>
+            <td data-label="Lat">{{ guide.latitude|default:"—" }}</td>
+            <td data-label="Lng">{{ guide.longitude|default:"—" }}</td>
+            <td class="action" data-label="Actions">
+              <a href="{% url 'ecoguide_detail' guide.pk %}">View</a>
+              <a href="{% url 'ecoguide_update' guide.pk %}">Edit</a>
+              <a href="{% url 'ecoguide_delete' guide.pk %}" onclick="return confirm('Are you sure?');">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" style="text-align:center;color:var(--muted)">
+              No Eco Guide records found.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+
+        <tfoot>
+          <tr>
+            <td colspan="8">Total Records</td>
+            <td>{{ total_items }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

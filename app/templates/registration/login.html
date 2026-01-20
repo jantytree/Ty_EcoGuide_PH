@@ -1,0 +1,186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | EcoGuide PH</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Segoe UI,Arial,sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at top, rgba(143,220,196,.25), transparent 60%),
+    linear-gradient(180deg,#f4fbf7,#eaf6f0);
+  color:#0f2a1d;
+}
+
+/* CARD */
+.login-card{
+  width:100%;
+  max-width:420px;
+  background:#ffffff;
+  padding:36px 32px;
+  border-radius:20px;
+  box-shadow:0 20px 50px rgba(0,0,0,.12);
+  border:1px solid rgba(20,108,67,.15);
+}
+
+/* BRAND */
+.brand{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:22px;
+}
+
+.brand-badge{
+  width:40px;
+  height:40px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#1fbf7a,#0f7a5b);
+  display:grid;
+  place-items:center;
+  color:#fff;
+  font-weight:900;
+}
+
+.brand span{
+  font-size:1.5rem;
+  font-weight:900;
+  color:#146c43;
+}
+
+/* HEAD */
+.login-card h2{
+  text-align:center;
+  margin-bottom:6px;
+  font-size:1.4rem;
+}
+
+.login-card p{
+  text-align:center;
+  font-size:.9rem;
+  color:#4a6b5c;
+  margin-bottom:24px;
+}
+
+/* FORM */
+.form-group{
+  margin-bottom:16px;
+}
+
+label{
+  display:block;
+  font-size:.85rem;
+  font-weight:700;
+  margin-bottom:6px;
+  color:#0f2a1d;
+}
+
+input{
+  width:100%;
+  padding:12px 14px;
+  border-radius:12px;
+  border:1px solid rgba(20,108,67,.25);
+  background:#f7fdfb;
+  font-size:.95rem;
+}
+
+input:focus{
+  outline:none;
+  border-color:#1fbf7a;
+  background:#ffffff;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:999px;
+  background:#146c43;
+  color:#ffffff;
+  font-weight:900;
+  font-size:.95rem;
+  cursor:pointer;
+  margin-top:6px;
+  box-shadow:0 10px 24px rgba(20,108,67,.25);
+}
+
+button:hover{
+  opacity:.92;
+}
+
+/* FOOT */
+.form-footer{
+  text-align:center;
+  margin-top:18px;
+  font-size:.85rem;
+  color:#4a6b5c;
+}
+
+.form-footer a{
+  color:#146c43;
+  text-decoration:none;
+  font-weight:800;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-card">
+  <div class="brand">
+    <div class="brand-badge">E</div>
+    <span>EcoGuide PH</span>
+  </div>
+
+  <h2>Welcome back</h2>
+  <p>Log in to continue helping the planet</p>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input
+        type="text"
+        name="username"
+        placeholder="Enter your username"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input
+        type="password"
+        name="password"
+        placeholder="Enter your password"
+        required
+      >
+    </div>
+
+    <button type="submit">Log In</button>
+  </form>
+
+  <div class="form-footer">
+    No account yet?
+    <a href="{% url 'signup' %}">Sign up</a>
+  </div>
+</div>
+
+</body>
+</html>

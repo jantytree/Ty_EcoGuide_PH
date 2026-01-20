@@ -1,0 +1,264 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community | EcoGuide PH</title>
+
+<style>
+:root{
+  --bg:#070b12;
+  --panel:#0b1220;
+  --text:#eaf2ff;
+  --muted:#a9b8d3;
+  --green:#8fdcc4;
+  --green-bg:rgba(143,220,196,.18);
+  --green-border:rgba(143,220,196,.55);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:Segoe UI,system-ui,Arial,sans-serif;
+  background:linear-gradient(180deg,#060912,#0a1020,#070b12);
+  color:var(--text);
+}
+
+/* LAYOUT */
+.layout{
+  display:flex;
+  min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:250px;
+  background:#0b1220;
+  padding:18px;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:800;
+  margin-bottom:20px;
+}
+.brand-badge{
+  width:32px;height:32px;
+  border-radius:8px;
+  background:var(--green);
+  color:#08131a;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+}
+
+.side-nav{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.side-nav a{
+  padding:10px 12px;
+  border-radius:8px;
+  text-decoration:none;
+  color:var(--text);
+  background:rgba(255,255,255,.04);
+  font-weight:600;
+}
+.side-nav a:hover{
+  background:var(--green-bg);
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  padding:24px;
+}
+
+/* HERO */
+.page-head{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;
+  padding:18px;
+}
+
+.page-head h1{
+  font-size:1.6rem;
+}
+.page-head p{
+  margin-top:6px;
+  color:var(--muted);
+}
+
+.btn-row{
+  margin-top:14px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.btn{
+  padding:8px 14px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);
+  color:var(--text);
+  text-decoration:none;
+  font-weight:700;
+}
+.btn-primary{
+  background:var(--green);
+  color:#08131a;
+  border:none;
+}
+
+/* GRID */
+.grid{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+}
+@media(max-width:800px){
+  .grid{grid-template-columns:1fr}
+}
+
+/* CARD */
+.card{
+  background:rgba(255,255,255,.04);
+  border-radius:14px;
+  padding:14px;
+}
+.community-card{
+  border-left:3px solid var(--green-border);
+  transition:.15s;
+}
+.community-card:hover{
+  transform:translateY(-2px);
+  background:rgba(255,255,255,.06);
+}
+
+.meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.pill{
+  font-size:.7rem;
+  padding:4px 9px;
+  border-radius:999px;
+  background:var(--green-bg);
+  border:1px solid var(--green-border);
+}
+
+.card h3{
+  font-size:1.05rem;
+  margin-bottom:6px;
+}
+.card p{
+  font-size:.95rem;
+  color:var(--muted);
+  line-height:1.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">E</div>
+      EcoGuide PH
+    </div>
+
+    <nav class="side-nav">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'eco_tips' %}">Eco Tips</a>
+      <a href="{% url 'recycling_finder' %}">Recycling Finder</a>
+      <a href="{% url 'materials_guide' %}">Materials Guide</a>
+      <a href="{% url 'community' %}">Community</a>
+      <a href="{% url 'resources' %}">Resources</a>
+      <a href="{% url 'about' %}">About</a>
+      <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <section class="page-head">
+      <h1>Community</h1>
+      <p>
+        Environmental events, volunteer work, and local sustainability actions
+        across the Philippines.
+      </p>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="{% url 'contact' %}">View events</a>
+        <a class="btn" href="{% url 'contact' %}">Submit an event</a>
+      </div>
+    </section>
+
+    <section id="events" class="grid">
+      {% if events %}
+        {% for e in events %}
+          <article class="card community-card">
+            <div class="meta">
+              <span class="pill">{{ e.city|default:"PH" }}</span>
+              {% if e.date %}
+                <span class="pill">{{ e.date|date:"M d, Y" }}</span>
+              {% endif %}
+            </div>
+
+            <h3>{{ e.title }}</h3>
+            <p>{{ e.description|truncatewords:24 }}</p>
+
+            <div class="btn-row">
+              {% if e.slug %}
+                <a class="btn" href="{% url 'event_detail' e.slug %}">Details</a>
+              {% endif %}
+              {% if e.signup_url %}
+                <a class="btn btn-primary" href="{{ e.signup_url }}" target="_blank">Join</a>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <article class="card community-card">
+          <div class="meta">
+            <span class="pill">Cleanup</span>
+            <span class="pill">Sample</span>
+          </div>
+          <h3>Coastal cleanup</h3>
+          <p>Bring gloves and sacks. Sort waste after collection.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary">Join</a>
+          </div>
+        </article>
+
+        <article class="card community-card">
+          <div class="meta">
+            <span class="pill">Tree planting</span>
+            <span class="pill">Sample</span>
+          </div>
+          <h3>Tree planting day</h3>
+          <p>Wear closed shoes. Bring water. Follow instructions.</p>
+          <div class="btn-row">
+            <a class="btn">Learn more</a>
+          </div>
+        </article>
+      {% endif %}
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

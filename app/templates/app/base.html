@@ -3,15 +3,146 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Title</title>
-     <link rel="stylesheet" href="{% static 'css/base.css' %}">
-</head>
-<body>
- {% include 'app/navbar.html' %}
-{% block content %}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EcoGuide PH{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
 
-{% endblock %}
-<script src="{% static 'js/base.js' %}"></script>
+  <style>
+    /* TOP BAR FIX */
+    .topbar{
+      height:56px;
+      padding:0 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background:#0b1220;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      position:sticky;
+      top:0;
+      z-index:1000;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:700;
+    }
+
+    .brand-badge{
+      width:30px;
+      height:30px;
+      border-radius:8px;
+      background:#1fbf7a;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#08131a;
+      font-weight:900;
+      font-size:.9rem;
+    }
+
+    .menu-btn{
+      font-size:1.4rem;
+      background:none;
+      border:none;
+      color:#eaf2ff;
+      cursor:pointer;
+    }
+
+    /* MAIN CONTENT SPACING */
+    .wrap{
+      width:min(1100px,92vw);
+      margin:0 auto;
+      padding:20px 0 60px 0;
+    }
+
+    /* SIDEBAR FIX */
+    .sidebar{
+      width:260px;
+      background:#0b1220;
+      padding:20px;
+    }
+
+    .sidebar nav ul{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .sidebar nav ul li a{
+      display:block;
+      padding:10px 12px;
+      border-radius:8px;
+      background:rgba(255,255,255,.03);
+      color:#eaf2ff;
+      text-decoration:none;
+    }
+
+    .sidebar nav ul li a:hover{
+      background:rgba(31,191,122,.15);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <button class="close-btn" id="closeBtn">✕</button>
+
+    {% if user.is_authenticated %}
+      <div class="user-info">Hi {{ user.username }}</div>
+    {% endif %}
+
+    <nav>
+      <ul>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'about' %}">About</a></li>
+        <li><a href="{% url 'eco_tips' %}">Eco Tips</a></li>
+        <li><a href="{% url 'recycling_finder' %}">Recycling Finder</a></li>
+        <li><a href="{% url 'materials_guide' %}">Materials Guide</a></li>
+        <li><a href="{% url 'news_list' %}">News</a></li>
+        <li><a href="{% url 'community' %}">Community</a></li>
+        <li><a href="{% url 'resources' %}">Resources</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-badge">E</span>
+      EcoGuide PH
+    </a>
+    <button class="menu-btn" id="menuBtn">☰</button>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- SCRIPT -->
+  <script>
+    const sidebar = document.getElementById('sidebar')
+    const overlay = document.getElementById('overlay')
+    const menuBtn = document.getElementById('menuBtn')
+    const closeBtn = document.getElementById('closeBtn')
+
+    menuBtn.onclick = () => {
+      sidebar.classList.add('active')
+      overlay.classList.add('active')
+    }
+
+    overlay.onclick = closeBtn.onclick = () => {
+      sidebar.classList.remove('active')
+      overlay.classList.remove('active')
+    }
+  </script>
 
 </body>
 </html>

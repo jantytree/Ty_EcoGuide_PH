@@ -1,0 +1,712 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery | EcoGuide PH</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Montserrat,Segoe UI,sans-serif;
+}
+
+body{
+    background:#f4fbf7;
+    color:#0f2a1d;
+    line-height:1.6;
+}
+
+/* HEADER */
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 40px;
+    background:#fff;
+    position:sticky;
+    top:0;
+    z-index:1000;
+    border-bottom:1px solid rgba(0,0,0,.06);
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:1.8rem;
+    font-weight:900;
+    color:#146c43;
+}
+
+.logo-badge{
+    width:38px;
+    height:38px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#1fbf7a,#0f7a5b);
+    display:grid;
+    place-items:center;
+    color:#fff;
+}
+
+.menu-btn{
+    font-size:1.8rem;
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:#146c43;
+}
+
+/* SIDEBAR */
+.sidebar{
+    position:fixed;
+    right:-310px;
+    top:0;
+    width:310px;
+    height:100vh;
+    background:#fff;
+    padding:32px 22px;
+    border-left:2px solid rgba(20,108,67,.25);
+    box-shadow:-10px 0 30px rgba(0,0,0,.15);
+    transition:right .3s ease;
+    z-index:1001;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+}
+
+.sidebar.active{
+    right:0;
+}
+
+.close-btn{
+    align-self:flex-end;
+    background:none;
+    border:none;
+    font-size:1.5rem;
+    font-weight:900;
+    color:#146c43;
+    cursor:pointer;
+    margin-bottom:20px;
+}
+
+.user-info{
+    text-align:center;
+    padding:10px;
+    border-radius:12px;
+    background:rgba(31,191,122,.08);
+    border:1px solid rgba(31,191,122,.18);
+    color:#0f7a5b;
+    font-weight:800;
+    margin-bottom:20px;
+}
+
+.sidebar ul{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.sidebar a,
+.logout-btn{
+    display:block;
+    padding:12px 14px;
+    border-radius:12px;
+    background:rgba(15,122,91,.06);
+    border:1px solid rgba(15,122,91,.12);
+    text-decoration:none;
+    font-weight:700;
+    color:#0f2a1d;
+}
+
+.sidebar a:hover,
+.logout-btn:hover{
+    background:#146c43;
+    color:#fff;
+}
+
+/* OVERLAY */
+.overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.35);
+    opacity:0;
+    visibility:hidden;
+    transition:.3s;
+    z-index:1000;
+}
+
+.overlay.active{
+    opacity:1;
+    visibility:visible;
+}
+
+/* GALLERY */
+.gallery {
+    max-width:1200px;
+    margin:80px auto 40px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    padding:0 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.1);
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,.15);
+}
+
+.card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 12px 16px;
+}
+
+.card-content h3 {
+    margin: 8px 0;
+    font-size: 1.1rem;
+    color: #146c43;
+}
+
+.card-content p {
+    font-size: .9rem;
+    color: #4a6b5c;
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <button class="close-btn" id="closeBtn">✕</button>
+
+    {% if user.is_authenticated %}
+        <div class="user-info">Welcome, {{ user.username }}</div>
+    {% else %}
+        <div class="user-info">Welcome, Guest</div>
+    {% endif %}
+
+    <ul>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'about' %}">About</a></li>
+        <li><a href="{% url 'ecoguide_list' %}">News</a></li>
+        <li><a href="{% url 'gallery' %}">Gallery</a></li>
+    </ul>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- Header -->
+<header>
+    <div class="logo">
+        <div class="logo-badge">E</div>
+        EcoGuide PH
+    </div>
+    <button class="menu-btn" id="menuBtn">&#9776;</button>
+</header>
+
+<!-- Gallery Section -->
+<section class="gallery">
+    <div class="card">
+        <img src="{% static 'images/bulb.jpg' %}" alt="Bulb">
+        <div class="card-content">
+            <h3>Energy Saving</h3>
+            <p>Switching to energy-efficient bulbs helps save electricity and reduce carbon footprint.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/girlholdingplant.png' %}" alt="Girl holding plant">
+        <div class="card-content">
+            <h3>Plant Care</h3>
+            <p>Teaching kids to care for plants encourages environmental responsibility from a young age.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/kidscleaning.jpg' %}" alt="Kids cleaning">
+        <div class="card-content">
+            <h3>Community Clean-Up</h3>
+            <p>Engaging children in community clean-ups builds awareness on proper waste management.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/leaf.png' %}" alt="Leaf">
+        <div class="card-content">
+            <h3>Nature Symbol</h3>
+            <p>Leaves represent the beauty of nature and remind us to protect our environment.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/planting.jpg' %}" alt="Planting">
+        <div class="card-content">
+            <h3>Urban Gardening</h3>
+            <p>Planting in small spaces like gardens or rooftops supports urban sustainability.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/soil.png' %}" alt="Soil">
+        <div class="card-content">
+            <h3>Healthy Soil</h3>
+            <p>Maintaining soil quality is essential for agriculture and environmental health.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/soilandearth.jpg' %}" alt="Soil and Earth">
+        <div class="card-content">
+            <h3>Earth Conservation</h3>
+            <p>Protecting soil and land ensures a sustainable environment for future generations.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/trash.jpg' %}" alt="Trash">
+        <div class="card-content">
+            <h3>Proper Waste Disposal</h3>
+            <p>Dispose of waste responsibly to prevent pollution and preserve our surroundings.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/wastesegregation.jpg' %}" alt="Waste segregation">
+        <div class="card-content">
+            <h3>Waste Segregation</h3>
+            <p>Separating recyclables from trash ensures proper recycling and reduces landfill waste.</p>
+        </div>
+    </div>
+
+    <!-- Add the rest of the images similarly (all except Tree Plant cards) -->
+    <div class="card">
+        <img src="{% static 'images/papergreen.jpg' %}" alt="Paper Green">
+        <div class="card-content">
+            <h3>Paper Recycling</h3>
+            <p>Promoting paper recycling reduces deforestation and conserves natural resources.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/leafwithcycle.jpg' %}" alt="Leaf with cycle">
+        <div class="card-content">
+            <h3>Eco Cycle</h3>
+            <p>Leaves with recycle symbol remind us to recycle and protect nature.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/Recycle.jpg' %}" alt="Recycle">
+        <div class="card-content">
+            <h3>Recycling</h3>
+            <p>Proper waste segregation helps in efficient recycling and reduces landfill waste.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/trashez.jpg' %}" alt="Trash">
+        <div class="card-content">
+            <h3>Trash Awareness</h3>
+            <p>Being aware of waste management is crucial for a clean environment.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/bulbtrash.jpg' %}" alt="Bulb Trash">
+        <div class="card-content">
+            <h3>Electronic Waste</h3>
+            <p>Dispose of electronic waste properly to prevent pollution.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/holdingtrash.jpg' %}" alt="Holding Trash">
+        <div class="card-content">
+            <h3>Community Cleaning</h3>
+            <p>Participating in community clean-ups encourages civic responsibility.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/bottlehold.jpg' %}" alt="Bottle Hold">
+        <div class="card-content">
+            <h3>Plastic Awareness</h3>
+            <p>Holding recyclable bottles to promote sustainable practices.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/birdstyro.jpg' %}" alt="Bird Styro">
+        <div class="card-content">
+            <h3>Wildlife Protection</h3>
+            <p>Plastic waste in nature harms birds and other wildlife.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/dumpsite.jpg' %}" alt="Dumpsite">
+        <div class="card-content">
+            <h3>Dumpsite Awareness</h3>
+            <p>Proper waste disposal prevents dumpsites from harming communities.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/cleanclipart.jpg' %}" alt="Clean Clipart">
+        <div class="card-content">
+            <h3>Clean Environment</h3>
+            <p>Promoting cleanliness and hygiene in public spaces.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/environmentalcleanup.jpg' %}" alt="Environmental Cleanup">
+        <div class="card-content">
+            <h3>Environmental Cleanup</h3>
+            <p>Organized cleanup drives help maintain a healthy environment.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/2girls1trash.jpg' %}" alt="Two Girls Trash">
+        <div class="card-content">
+            <h3>Youth Participation</h3>
+            <p>Encouraging young generations to take part in waste management.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/plantsoilhand.jpg' %}" alt="Plant Soil Hand">
+        <div class="card-content">
+            <h3>Hands-on Gardening</h3>
+            <p>Hands planting in soil encourages growth and environmental awareness.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/seaweed.jpg' %}" alt="Seaweed">
+        <div class="card-content">
+            <h3>Marine Life Protection</h3>
+            <p>Seaweed is essential for ocean ecosystems and water health.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/bottle.jpg' %}" alt="Bottle">
+        <div class="card-content">
+            <h3>Recycling Bottles</h3>
+            <p>Plastic bottles should be recycled to reduce waste pollution.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/riverdump.jpg' %}" alt="River Dump">
+        <div class="card-content">
+            <h3>River Protection</h3>
+            <p>Keep rivers clean to preserve water resources and wildlife.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/cleanup.jpg' %}" alt="Cleanup">
+        <div class="card-content">
+            <h3>Community Cleanup</h3>
+            <p>Volunteering in cleanups maintains public spaces and greenery.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/communityfarming.jpg' %}" alt="Community Farming">
+        <div class="card-content">
+            <h3>Community Farming</h3>
+            <p>Farming together fosters sustainable food practices and bonding.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/picturetakeplant.jpg' %}" alt="Picture Take Plant">
+        <div class="card-content">
+            <h3>Documenting Green Efforts</h3>
+            <p>Capturing planting activities inspires others to participate.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/communitytrash.jpg' %}" alt="Community Trash">
+        <div class="card-content">
+            <h3>Community Waste Management</h3>
+            <p>Managing community trash ensures a cleaner environment.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/trashes.jpg' %}" alt="Trashes">
+        <div class="card-content">
+            <h3>Trash Awareness</h3>
+            <p>Understanding types of trash helps with proper disposal.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/plantdesigngirl.jpg' %}" alt="Plant Design Girl">
+        <div class="card-content">
+            <h3>Creative Gardening</h3>
+            <p>Designing gardens encourages creativity and environmental care.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/cleantrash.jpg' %}" alt="Clean Trash">
+        <div class="card-content">
+            <h3>Cleanliness Promotion</h3>
+            <p>Promoting clean habits ensures a healthy environment.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/handstree.jpg' %}" alt="Hands Tree">
+        <div class="card-content">
+            <h3>Planting Together</h3>
+            <p>Hands planting trees symbolize collective environmental responsibility.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/trashocean.jpg' %}" alt="Trash Ocean">
+        <div class="card-content">
+            <h3>Ocean Conservation</h3>
+            <p>Prevent ocean pollution to protect marine life.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/kidsall.jpg' %}" alt="Kids All">
+        <div class="card-content">
+            <h3>Kids Participation</h3>
+            <p>Involving kids in environmental activities builds lifelong habits.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/kidwatering.jpg' %}" alt="Kid Watering">
+        <div class="card-content">
+            <h3>Watering Plants</h3>
+            <p>Teaching kids to water plants promotes responsibility and care for nature.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/viewhill.jpg' %}" alt="View Hill">
+        <div class="card-content">
+            <h3>Nature Views</h3>
+            <p>Preserving hills and green spaces maintains scenic and ecological balance.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <img src="{% static 'images/kidsrecycle.jpg' %}" alt="Kids Recycle">
+        <div class="card-content">
+            <h3>Recycling Education</h3>
+            <p>Kids learning to recycle ensures future environmental stewardship.</p>
+        </div>
+    </div>
+
+    <div class="card">
+    <img src="{% static 'images/leafearthplant.jpg' %}" alt="Leaf Earth Plant">
+    <div class="card-content">
+        <h3>Leaf Earth Plant</h3>
+        <p>Plants and nature working together to protect the Earth.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/cleanmore.jpg' %}" alt="Clean More">
+    <div class="card-content">
+        <h3>Clean More</h3>
+        <p>Promoting cleanliness for a healthier environment.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/girlbottle.jpg' %}" alt="Girl Bottle">
+    <div class="card-content">
+        <h3>Girl Bottle</h3>
+        <p>Encouraging plastic bottle recycling and reuse.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/saveourearth.jpg' %}" alt="Save Our Earth">
+    <div class="card-content">
+        <h3>Save Our Earth</h3>
+        <p>Protecting our planet for future generations.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/palmplant.jpg' %}" alt="Palm Plant">
+    <div class="card-content">
+        <h3>Palm Plant</h3>
+        <p>Plants help balance nature and clean the air.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/coinplant.jpg' %}" alt="Coin Plant">
+    <div class="card-content">
+        <h3>Coin Plant</h3>
+        <p>Growing plants symbolizes sustainable investment.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/groupsoilplant.jpg' %}" alt="Group Soil Plant">
+    <div class="card-content">
+        <h3>Group Soil Plant</h3>
+        <p>Working together to nurture plants and soil.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/garbagecollect.jpg' %}" alt="Garbage Collect">
+    <div class="card-content">
+        <h3>Garbage Collect</h3>
+        <p>Proper waste collection keeps communities clean.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/ledplant.jpg' %}" alt="LED Plant">
+    <div class="card-content">
+        <h3>LED Plant</h3>
+        <p>Energy-efficient lighting supports eco-friendly living.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/hardhandplant.jpg' %}" alt="Hard Hand Plant">
+    <div class="card-content">
+        <h3>Hard Hand Plant</h3>
+        <p>Hands-on effort helps nature grow.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/handrecycle.jpg' %}" alt="Hand Recycle">
+    <div class="card-content">
+        <h3>Hand Recycle</h3>
+        <p>Recycling starts with individual action.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/rerecycle.jpg' %}" alt="Re Recycle">
+    <div class="card-content">
+        <h3>Re Recycle</h3>
+        <p>Reuse and recycle to reduce waste.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/grassglobe.jpg' %}" alt="Grass Globe">
+    <div class="card-content">
+        <h3>Grass Globe</h3>
+        <p>The Earth surrounded by life and greenery.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/lightplant.jpg' %}" alt="Light Plant">
+    <div class="card-content">
+        <h3>Light Plant</h3>
+        <p>Clean energy helps plants and people thrive.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/sunplant.jpg' %}" alt="Sun Plant">
+    <div class="card-content">
+        <h3>Sun Plant</h3>
+        <p>Sunlight is essential for plant growth.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/jerseyclean.jpg' %}" alt="Jersey Clean">
+    <div class="card-content">
+        <h3>Jersey Clean</h3>
+        <p>Community efforts toward a cleaner environment.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/dirtclean.jpg' %}" alt="Dirt Clean">
+    <div class="card-content">
+        <h3>Dirt Clean</h3>
+        <p>Cleaning polluted areas restores nature.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/stemplant.jpg' %}" alt="Stem Plant">
+    <div class="card-content">
+        <h3>Stem Plant</h3>
+        <p>Every plant starts from a small stem.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/globeplant.jpg' %}" alt="Globe Plant">
+    <div class="card-content">
+        <h3>Globe Plant</h3>
+        <p>Nature and Earth are deeply connected.</p>
+    </div>
+</div>
+
+<div class="card">
+    <img src="{% static 'images/stockplant.jpg' %}" alt="Stock Plant">
+    <div class="card-content">
+        <h3>Stock Plant</h3>
+        <p>Planting today builds a sustainable future.</p>
+    </div>
+</div>
+
+
+</section>
+
+<script>
+const sidebar=document.getElementById('sidebar')
+const overlay=document.getElementById('overlay')
+const menuBtn=document.getElementById('menuBtn')
+const closeBtn=document.getElementById('closeBtn')
+
+menuBtn.onclick=()=> {
+    sidebar.classList.add('active')
+    overlay.classList.add('active')
+}
+
+overlay.onclick=closeBtn.onclick=()=> {
+    sidebar.classList.remove('active')
+    overlay.classList.remove('active')
+}
+</script>
+
+</body>
+</html>
